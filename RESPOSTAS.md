@@ -274,31 +274,54 @@ Endpoint funcional retornando lista completa de produtos com suas categorias e i
 
 **Possíveis ganhos:** Melhor performance com grandes datasets, menor consumo de memória no cliente.
 
-### 2.3 Gestão de Dados Históricos (Soft Delete)
+### 2.3 Gestão de Dados Históricos e Auditoria
 
 **Situação atual:**
+- Tabelas possuem apenas campo `criado_em` (timestamp de criação)
 - Deletar produto remove permanentemente do banco de dados
 - Cascade delete apaga todo o histórico de movimentações e estoque
+- Sem rastreamento de quando registros foram modificados
 - Perda de rastreabilidade e auditoria
 
-**Problema identificado:**
-Quando um produto é deletado, todo seu histórico de movimentações também é removido. Isso causa:
-- Perda de dados históricos importantes para análises futuras
-- Impossibilidade de rastrear "o que aconteceu com aquele estoque?"
-- Violação de requisitos de auditoria em alguns setores (farmacêutico, alimentos)
+**Problemas identificados:**
 
-**Abordagem alternativa:**
-- Implementar soft delete com campo `ativo` no model de produtos
-- Ao deletar, apenas marcar produto como inativo ao invés de remover do banco
+1. **Ausência de timestamp de atualização:**
+   - Categorias e produtos não possuem campo `atualizado_em`
+   - Dificulta identificar quando um registro foi modificado pela última vez
+   - Impossibilita ordenação por "últimas alterações"
+   - Complica debugging ("quando esse produto foi alterado?")
+
+2. **Hard delete sem preservação de histórico:**
+   - Deletar produto remove permanentemente do banco
+   - Cascade delete apaga todo histórico de movimentações e estoque
+   - Perda de dados importantes para análises futuras
+   - Impossibilidade de rastrear "o que aconteceu com aquele estoque?"
+   - Violação de requisitos de auditoria em alguns setores
+
+**Abordagens alternativas:**
+
+**1. Implementar coluna `atualizado_em`:**
+- Adicionar campo `atualizado_em DateTime? @updatedAt` em `categorias` e `produtos`
+- Prisma atualiza automaticamente o timestamp a cada modificação
+- Permite ordenar registros por "recém atualizados"
+- Facilita auditoria e rastreamento de alterações
+- **Observação:** Tabela `estoque` já possui esse campo
+
+**2. Implementar soft delete:**
+- Adicionar campos `ativo Boolean @default(true)` e `deletado_em DateTime?`
+- Ao deletar, marcar `ativo = false` ao invés de remover do banco
 - Filtrar produtos ativos nas queries principais (listagens, selects)
 - Manter produtos inativos acessíveis no histórico de movimentações
-- Exibir indicação visual na UI para produtos removidos ("Produto Removido")
+- Exibir indicação visual para produtos removidos ("Produto Removido")
+- Adicionar filtro opcional "Mostrar produtos inativos" para administradores
 
-**Possíveis ganhos:** 
-- Preservação completa de histórico
-- Rastreabilidade mantida
-- Possibilidade de "restaurar" produtos
+**Possíveis ganhos:**
+- Rastreabilidade completa de alterações e exclusões
+- Preservação de histórico de movimentações
+- Facilita auditoria e debugging
+- Possibilidade de restaurar registros deletados
 - Compliance com regulamentações de auditoria
+- Padrão da indústria (`created_at` + `updated_at`)
 
 ### 2.4 Tratamento de Erros
 

@@ -1,7 +1,7 @@
 "use client";
 
 import * as z from "zod";
-import { useUpdateCategory, updateCategoriaSchema, Categoria } from "@/hooks/use-categorias";
+import { useUpdateCategory, updateCategoriaFormSchema, Categoria } from "@/hooks/use-categorias";
 import { BaseModal } from "@/components/custom/base-modal";
 import { DynamicForm } from "@/components/custom/dynamic-form";
 import { toast } from "sonner";
@@ -32,7 +32,7 @@ export function EditCategoryModal({
     },
   ];
 
-  const handleSubmit = (data: z.infer<typeof updateCategoriaSchema>) => {
+  const handleSubmit = (data: z.infer<typeof updateCategoriaFormSchema>) => {
     if (!category?.id) return;
     updateCategoryMutation.mutate(
       { ...data, id: category.id },
@@ -57,7 +57,7 @@ export function EditCategoryModal({
     >
       {category && (
         <DynamicForm
-          schema={updateCategoriaSchema}
+          schema={updateCategoriaFormSchema}
           onSubmit={handleSubmit}
           defaultValues={{
             nome: category.nome,

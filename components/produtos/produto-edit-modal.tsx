@@ -1,7 +1,7 @@
 "use client";
 
 import * as z from "zod";
-import { useUpdateProduto, updateProdutoSchema, Produto } from "@/hooks/use-produtos";
+import { useUpdateProduto, updateProdutoFormSchema, Produto } from "@/hooks/use-produtos";
 import { useCategories } from "@/hooks/use-categorias";
 import { BaseModal } from "@/components/custom/base-modal";
 import { DynamicForm } from "@/components/custom/dynamic-form";
@@ -60,7 +60,7 @@ export function EditProductModal({
     },
   ];
 
-  const handleSubmit = (data: z.infer<typeof updateProdutoSchema>) => {
+  const handleSubmit = (data: z.infer<typeof updateProdutoFormSchema>) => {
     if (!product?.id) return;
     updateProdutoMutation.mutate(
       { ...data, id: product.id },
@@ -85,7 +85,7 @@ export function EditProductModal({
     >
       {product && (
         <DynamicForm
-          schema={updateProdutoSchema}
+          schema={updateProdutoFormSchema}
           onSubmit={handleSubmit}
           defaultValues={{
             nome: product.nome,

@@ -144,6 +144,9 @@ export function DataTable<TData extends { id: string }, TValue>({
                     </TableHead>
                   );
                 })}
+                {(onEdit || onDelete) && (
+                  <TableHead className="text-right"></TableHead>
+                )}
               </TableRow>
             ))}
           </TableHeader>
@@ -175,7 +178,7 @@ export function DataTable<TData extends { id: string }, TValue>({
                           onClick={() => onEdit(row.original.id)} // Assuming id field exists
                           className="mr-2"
                         >
-                          Edit
+                          Editar
                         </Button>
                       )}
                       {onDelete && (
@@ -183,7 +186,7 @@ export function DataTable<TData extends { id: string }, TValue>({
                           variant="ghost"
                           onClick={() => onDelete(row.original.id)} // Assuming id field exists
                         >
-                          Delete
+                          Deletar
                         </Button>
                       )}
                     </TableCell>
@@ -210,7 +213,7 @@ export function DataTable<TData extends { id: string }, TValue>({
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          Anterior
         </Button>
         <Button
           variant="outline"
@@ -218,7 +221,7 @@ export function DataTable<TData extends { id: string }, TValue>({
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
-          Next
+          Próxima
         </Button>
       </div>
     </div>

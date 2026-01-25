@@ -7,6 +7,11 @@ export const createCategoriaSchema = z.object({
   descricao: z.string().optional(),
 });
 
+export const updateCategoriaFormSchema = z.object({
+  nome: z.string().min(1, "Nome é obrigatório"),
+  descricao: z.string().optional(),
+});
+
 export const updateCategoriaSchema = z.object({
   id: z.string(),
   nome: z.string().min(1, "Nome é obrigatório").optional(),
