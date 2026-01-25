@@ -7,7 +7,11 @@ import {
   getCoreRowModel,
   useReactTable,
   getPaginationRowModel,
+  getSortedRowModel,
+  getFilteredRowModel,
+  SortingState,
 } from "@tanstack/react-table";
+import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 
 import {
   Table,
@@ -29,6 +33,8 @@ interface DataTableProps<TData extends { id: string }, TValue> {
   filterComponent?: React.ReactNode;
   searchComponent?: React.ReactNode;
   actionButtons?: React.ReactNode[];
+  onSearchChange?: (value: string) => void;
+  searchValue?: string;
   // TODO: Implement actual pagination logic
   // currentPage?: number;
   // totalPages?: number;
@@ -44,12 +50,33 @@ export function DataTable<TData extends { id: string }, TValue>({
   filterComponent,
   searchComponent,
   actionButtons,
+  onSearchChange,
+  searchValue = "",
 }: DataTableProps<TData, TValue>) {
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [globalFilter, setGlobalFilter] = React.useState("");
+
+  // Sincronizar globalFilter com searchValue externo
+  React.useEffect(() => {
+    setGlobalFilter(searchValue);
+  }, [searchValue]);
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(), // Enable pagination
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    onSortingChange: setSorting,
+    onGlobalFilterChange: (value) => {
+      setGlobalFilter(value);
+      onSearchChange?.(value);
+    },
+    state: {
+      sorting,
+      globalFilter,
+    },
   });
 
   const generateSkeletonRow = (columnCount: number, key: number) => (
@@ -79,17 +106,47 @@ export function DataTable<TData extends { id: string }, TValue>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
+                  const canSort = header.column.getCanSort();
+                  const sortDirection = header.column.getIsSorted();
+
                   return (
                     <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
+                      {header.isPlaceholder ? null : (
+                        <div
+                          className={
+                            canSort
+                              ? "flex items-center gap-2 cursor-pointer select-none hover:text-foreground"
+                              : ""
+                          }
+                          onClick={
+                            canSort
+                              ? header.column.getToggleSortingHandler()
+                              : undefined
+                          }
+                        >
+                          {flexRender(
                             header.column.columnDef.header,
-                            header.getContext(),
+                            header.getContext()
                           )}
+                          {canSort && (
+                            <span className="text-muted-foreground">
+                              {sortDirection === "asc" ? (
+                                <ArrowUp className="h-4 w-4" />
+                              ) : sortDirection === "desc" ? (
+                                <ArrowDown className="h-4 w-4" />
+                              ) : (
+                                <ArrowUpDown className="h-4 w-4" />
+                              )}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </TableHead>
                   );
                 })}
+                {(onEdit || onDelete) && (
+                  <TableHead className="text-right"></TableHead>
+                )}
               </TableRow>
             ))}
           </TableHeader>
@@ -121,7 +178,7 @@ export function DataTable<TData extends { id: string }, TValue>({
                           onClick={() => onEdit(row.original.id)} // Assuming id field exists
                           className="mr-2"
                         >
-                          Edit
+                          Editar
                         </Button>
                       )}
                       {onDelete && (
@@ -129,7 +186,7 @@ export function DataTable<TData extends { id: string }, TValue>({
                           variant="ghost"
                           onClick={() => onDelete(row.original.id)} // Assuming id field exists
                         >
-                          Delete
+                          Deletar
                         </Button>
                       )}
                     </TableCell>
@@ -156,7 +213,7 @@ export function DataTable<TData extends { id: string }, TValue>({
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          Anterior
         </Button>
         <Button
           variant="outline"
@@ -164,7 +221,7 @@ export function DataTable<TData extends { id: string }, TValue>({
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
-          Next
+          Próxima
         </Button>
       </div>
     </div>

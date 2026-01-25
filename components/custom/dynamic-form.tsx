@@ -60,7 +60,7 @@ export function DynamicForm<T extends z.ZodType<any, any, any>>({
           </div>
         ))}
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Submitting..." : submitButtonText}
+          {isSubmitting ? "Processando..." : submitButtonText}
         </Button>
       </form>
     </Form>

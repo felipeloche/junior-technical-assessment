@@ -15,6 +15,7 @@ export function CategoriasView() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<Categoria | null>(
     null,
   );
@@ -51,8 +52,15 @@ export function CategoriasView() {
         onEdit={handleEdit}
         onDelete={handleDelete}
         isLoading={isLoading}
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
         searchComponent={
-          <Input placeholder="Buscar categorias..." className="max-w-sm" />
+          <Input 
+            placeholder="Buscar categorias..." 
+            className="max-w-sm"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+          />
         }
         actionButtons={[
           <Button key="new-category" onClick={() => setIsAddModalOpen(true)}>

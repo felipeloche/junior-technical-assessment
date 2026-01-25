@@ -69,7 +69,7 @@ export function RHFSelectField({
                 <SelectValue placeholder={placeholder} />
               </SelectTrigger>
             </FormControl>
-            <SelectContent>
+            <SelectContent position="popper" side="bottom" align="start">
               {options?.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
